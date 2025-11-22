@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <link rel="shortcut icon" href="Picsart_25-11-22_21-14-20-997.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>کتابخانه مدرسه</title>
+  <style>
+    /* ✅ پس‌زمینه با عکس book.jpg */
+    body {
+      background-image: url('book.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "B Nazanin", "IRANSans", sans-serif;
+      color: white; /* متن سفید برای خوانایی روی پس‌زمینه */
+    }
+
+    header {
+      background-color: rgba(33, 150, 243, 0.85); /* نیمه‌شفاف برای هماهنگی با پس‌زمینه */
+      color: white;
+      padding: 1.2rem;
+      font-size: 1.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header .title {
+      text-align: center;
+      flex: 1;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3); /* سایه برای خواناتر شدن */
+    }
+    header .about-btn {
+      background: white;
+      color: #2196F3;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    header .about-btn:hover {
+      background: #e3f2fd;
+    }
+
+    .tabs {
+      text-align: center;
+      padding: 1rem;
+      background-color: rgba(227, 242, 253, 0.8); /* نیمه‌شفاف */
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .tabs button {
+      margin: 0 5px;
+      padding: 8px 15px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      background-color: #bbdefb;
+      cursor: pointer;
+      transition: background 0.3s;
+      display: inline-block;
+      color: #333;
+    }
+    .tabs button:hover {
+      background-color: #90caf9;
+    }
+    .tabs button.active {
+      background-color: #2196F3;
+      color: white;
+      font-weight: bold;
+    }
+
+    .search-box {
+      text-align: center;
+      padding: 1rem;
+      background-color: rgba(227, 242, 253, 0.8);
+    }
+    .search-box input {
+      width: 80%;
+      max-width: 500px;
+      padding: 10px 15px;
+      font-size: 1.1rem;
+      border: 1px solid #90caf9;
+      border-radius: 6px;
+      outline: none;
+      direction: rtl;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .books-list, .about-section {
+      padding: 1.5rem;
+    }
+    .books-list ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    .books-list li {
+      background: rgba(255, 255, 255, 0.9);
+      margin: 0.5rem 0;
+      padding: 12px;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #333; /* متن داخل کارت‌ها را تیره کنیم */
+    }
+    .book-shelf {
+      background: #e3f2fd;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      margin-left: 10px;
+      color: #1565c0;
+    }
+    .no-result {
+      text-align: center;
+      color: #ffebee;
+      padding: 1.5rem;
+      font-size: 1.1rem;
+      background: rgba(0,0,0,0.5);
+      border-radius: 8px;
+    }
+
+    .admin-link {
+      position: fixed;
+      bottom: 15px;
+      right: 15px;
+      background-color: rgba(224, 224, 224, 0.9);
+      color: #666;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+      z-index: 1000;
+    }
+    .admin-link:hover {
+      opacity: 1 !important;
+    }
+
+    .about-content {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      line-height: 1.7;
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    /* آیکون ایموجی کتاب */
+    .book-icon {
+      font-size: 20px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <button class="about-btn" onclick="showAbout()">درباره کتابخانه</button>
+    <div class="title"><strong>کتاب همان آزادی است.هر صحفه اش دری به سوی جهان تازه است <sub>ویکتور هوگو</sub></strong></div>
+    <div></div>
+  </header>
+
+  <div class="tabs" id="tabs-container">
+    <!-- تب‌ها به صورت داینامیک اینجا اضافه می‌شوند -->
+  </div>
+
+  <div class="search-box" id="searchBox">
+    <input type="text" id="searchInput" placeholder="نام کتاب را جستجو کنید..." oninput="filterBooks()" />
+  </div>
+
+  <div class="books-list" id="booksListSection">
+    <ul id="bookList"></ul>
+  </div>
+
+  <div class="about-section" id="aboutSection" style="display: none;">
+    <div class="about-content">
+      <h2>درباره کتابخانه مدرسه</h2>
+      <p>
+        راه‌اندازی کتابخانه مدرسه، تنها چیدن چند قفسه و پر کردن آن با کتاب نیست؛ این کار، آفرینش یک جهان تازه برای کودکان است. آقای ابراهیمی، معلمی دلسوز و عاشق فرهنگ، با همت و عشق بی‌پایان خود توانست چنین جهانی را در مدرسه بنا کند.  
+      </p>
+      <p>
+        او با نگاه مهربان و آینده‌نگر، کتابخانه‌ای را پایه‌گذاری کرد که نه‌تنها مأمن کتاب‌ها، بلکه پناهگاهی برای رویاهای کوچک و بزرگ دانش‌آموزان شد. هر کتابی که به قفسه‌ها افزوده می‌شود، دریچه‌ای تازه به سوی دانایی و تخیل است؛ و هر کودکی که وارد این کتابخانه می‌شود، گامی به سوی فردایی روشن‌تر برمی‌دارد.  
+      </p>
+      <p>
+        کتابخانه آقای ابراهیمی، نماد ایمان به قدرت آموزش و فرهنگ است. او باور دارد که کتاب، چراغی است که می‌تواند مسیر زندگی کودکان را روشن کند. این اقدام ارزشمند، نه‌تنها مدرسه را سرشار از شور و نشاط کرده، بلکه خانواده‌ها را نیز به اهمیت مطالعه و پرورش ذهن آگاه ساخته است.  
+
+      </p>
+      <p>
+        در حقیقت، کتابخانه‌ای که با عشق ساخته شود، تنها مکانی برای مطالعه نیست؛ بلکه قلب تپنده‌ی مدرسه است. و امروز، این قلب با دستان پرمهر آقای ابراهیمی می‌تپد.  
+      </p>
+      <p>
+        می‌خواهی این متن را به شکل یک پیام رسمی برای نصب در تابلو مدرسه بازنویسی کنم، یا ترجیح می‌دهی حالت داستانی و احساسی برای دانش‌آموزان داشته باشد؟
+
+      </p>
+    </div>
+  </div>
+
+  <a href="admin-login.html" class="admin-link">
+    ورود ادمین
+  </a>
+
+  <script>
+    let libraryData = { shelves: [], books: [] };
+    let currentView = 1;
+
+    async function loadLibraryData() {
+      try {
+        const response = await fetch('books.json', {
+          method: 'GET',
+          cache: 'no-store'
+        });
+
+        if (!response.ok) {
+          throw new Error(`خطا در بارگذاری: ${response.status}`);
+        }
+
+        libraryData = await response.json();
+
+        const allShelfExists = libraryData.shelves.some(s => s.id === 1);
+        if (!allShelfExists) {
+          libraryData.shelves.unshift({ id: 1, name: "همه کتاب‌ها", isSpecial: true });
+        }
+      } catch (error) {
+        console.error('خطا در بارگذاری books.json:', error);
+        libraryData = {
+          shelves: [
+            { id: 1, name: "همه کتاب‌ها", isSpecial: true },
+            { id: 2, name: "H1" },
+            { id: 3, name: "H2" },
+            { id: 4, name: "H3" },
+            { id: 5, name: "H4" },
+            { id: 6, name: "N1" },
+            { id: 7, name: "N2" },
+            { id: 8, name: "N3" }
+          ],
+          books: [
+            { id: 1, title: "تاتار", shelfId: 2 },
+            { id: 2, title: "شاهنامه", shelfId: 4 },
+            { id: 3, title: "گلستان", shelfId: 4 },
+            { id: 4, title: "ماجراهای گربه سیاه", shelfId: 4 },
+            { id: 5, title: "دن کیشوت", shelfId: 8 },
+            { id: 6, title: "کلیله و دمنه", shelfId: 3 },
+            { id: 7, title: "سفر به مرکز زمین", shelfId: 4 },
+            { id: 8, title: "سفر مرکز زمین", shelfId: 6 }
+          ]
+        };
+      }
+    }
+
+    function renderTabs() {
+      const tabsContainer = document.getElementById('tabs-container');
+      tabsContainer.innerHTML = '';
+      
+      libraryData.shelves.forEach(shelf => {
+        const btn = document.createElement('button');
+        btn.textContent = shelf.name;
+        btn.className = currentView === shelf.id ? 'active' : '';
+        btn.onclick = () => switchTab(shelf.id);
+        tabsContainer.appendChild(btn);
+      });
+    }
+
+    function switchTab(shelfId) {
+      currentView = shelfId;
+      renderTabs();
+      document.getElementById('booksListSection').style.display = 'block';
+      document.getElementById('aboutSection').style.display = 'none';
+      document.getElementById('searchBox').style.display = 'block';
+      filterBooks();
+    }
+
+    function showAbout() {
+      document.getElementById('booksListSection').style.display = 'none';
+      document.getElementById('aboutSection').style.display = 'block';
+      document.getElementById('searchBox').style.display = 'none';
+    }
+
+    function filterBooks() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const list = document.getElementById('bookList');
+      list.innerHTML = '';
+
+      let booksToShow = currentView === 1
+        ? libraryData.books
+        : libraryData.books.filter(book => book.shelfId === currentView);
+
+      if (query) {
+        booksToShow = booksToShow.filter(book =>
+          book.title.toLowerCase().includes(query)
+        );
+      }
+
+      if (booksToShow.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'no-result';
+        li.textContent = 'کتابی یافت نشد.';
+        list.appendChild(li);
+        return;
+      }
+
+      booksToShow.forEach(book => {
+        const shelf = libraryData.shelves.find(s => s.id === book.shelfId);
+        const shelfName = shelf ? shelf.name : 'نامشخص';
+
+        const li = document.createElement('li');
+        // ✅ استفاده از ایموجی 📚 به جای تصویر خارجی
+        li.innerHTML = `
+          <span>
+            <span class="book-icon">📚</span>
+            ${book.title}
+            <span class="book-shelf">${shelfName}</span>
+          </span>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    window.onload = async function () {
+      await loadLibraryData();
+      renderTabs();
+      filterBooks();
+    };
+  </script>
+
+</body>
+</html>
